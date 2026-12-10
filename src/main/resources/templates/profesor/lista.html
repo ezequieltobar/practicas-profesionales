@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<!-- Perfil profesor: todas las prácticas, con filtro por estudiante y acciones de editar / eliminar / historial. -->
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Prácticas')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: cabecera}"></header>
+<main class="shell main">
+    <section class="page-heading">
+        <div>
+            <p class="eyebrow">PERFIL PROFESOR</p>
+            <h1>Prácticas profesionales</h1>
+            <p class="subtitle">Supervisa, actualiza y elimina los registros de todos los estudiantes.</p>
+        </div>
+        <a class="button primary" th:href="@{/profesor/practicas/nueva}">+ Registrar práctica</a>
+    </section>
+
+    <div th:replace="~{fragments/layout :: mensajes}"></div>
+
+    <section class="panel">
+        <div class="panel-heading">
+            <h2>Registros</h2>
+            <form class="filter" method="get" th:action="@{/profesor/practicas}">
+                <label for="estudianteId" class="sr-only">Filtrar por estudiante</label>
+                <select id="estudianteId" name="estudianteId" onchange="this.form.submit()">
+                    <option value="">Todos los estudiantes</option>
+                    <option th:each="e : ${estudiantes}" th:value="${e.id}" th:text="${e.apellido + ', ' + e.nombre}"
+                            th:selected="${estudianteId != null and estudianteId == e.id}">Estudiante</option>
+                </select>
+                <span class="count" th:text="${#lists.size(practicas)} + ' prácticas'">0</span>
+            </form>
+        </div>
+        <div class="table-wrap" th:unless="${#lists.isEmpty(practicas)}">
+            <table>
+                <thead>
+                <tr><th>#</th><th>Estudiante</th><th>Empresa</th><th>Supervisor</th><th>Fechas</th><th>Estado</th><th>Acciones</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="p : ${practicas}">
+                    <td th:text="${p.id}">1</td>
+                    <td><strong th:text="${p.estudiante.nombreCompleto}">Estudiante</strong><span class="cell-detail" th:text="${p.estudiante.carrera}"></span></td>
+                    <td th:text="${p.empresa.nombre}">Empresa</td>
+                    <td th:text="${p.profesorSupervisor.nombreCompleto}">Profesor</td>
+                    <td class="nowrap" th:text="${#temporals.format(p.fechaInicio, 'dd-MM-yyyy')} + ' al ' + ${#temporals.format(p.fechaTermino, 'dd-MM-yyyy')}">Fechas</td>
+                    <td><span class="badge" th:classappend="${'badge-' + #strings.toLowerCase(p.estado.name())}" th:text="${p.estado.etiqueta}">Estado</span></td>
+                    <td class="actions">
+                        <a class="text-link" th:href="@{/profesor/practicas/{id}(id=${p.id})}">Ver</a>
+                        <a class="text-link" th:href="@{/profesor/practicas/{id}/editar(id=${p.id})}">Editar</a>
+                        <a class="text-link" th:href="@{/profesor/practicas/{id}/historial(id=${p.id})}">Historial</a>
+                        <a class="text-link danger-link" th:href="@{/profesor/practicas/{id}/eliminar(id=${p.id})}">Eliminar</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="empty" th:if="${#lists.isEmpty(practicas)}">
+            <div class="empty-mark" aria-hidden="true">+</div>
+            <h3>No hay prácticas registradas</h3>
+            <p>Registra una práctica en nombre de un estudiante o quita el filtro.</p>
+        </div>
+    </section>
+</main>
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

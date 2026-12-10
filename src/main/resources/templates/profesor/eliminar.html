@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<!-- Confirmación antes de ELIMINAR: abrir este enlace (GET) nunca borra datos; el borrado es un POST. -->
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Eliminar práctica')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: cabecera}"></header>
+<main class="shell main narrow-shell">
+    <section class="panel confirmation">
+        <p class="eyebrow">CONFIRMAR ELIMINACIÓN</p>
+        <h1 th:text="'¿Eliminar la práctica #' + ${practica.id} + '?'">¿Eliminar?</h1>
+        <div class="summary">
+            <strong th:text="${practica.estudiante.nombreCompleto}">Estudiante</strong>
+            <p th:text="${practica.empresa.nombre} + ' · ' + ${#temporals.format(practica.fechaInicio, 'dd-MM-yyyy')} + ' al ' + ${#temporals.format(practica.fechaTermino, 'dd-MM-yyyy')}">Empresa</p>
+        </div>
+        <p>El registro desaparecerá de la lista, pero quedará una copia en el historial de auditoría.</p>
+        <form method="post" th:action="@{/profesor/practicas/{id}/eliminar(id=${practica.id})}" class="form-actions">
+            <button class="button danger" type="submit">Sí, eliminar</button>
+            <a class="button secondary" th:href="@{/profesor/practicas/{id}(id=${practica.id})}">Cancelar</a>
+        </form>
+    </section>
+</main>
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<!-- Bitácora de inicios de sesión, leída desde MongoDB (colección bitacora_accesos). -->
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Bitácora de accesos')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: cabecera}"></header>
+<main class="shell main">
+    <section class="page-heading">
+        <div>
+            <p class="eyebrow">BASE NO RELACIONAL · MONGODB</p>
+            <h1>Bitácora de accesos</h1>
+            <p class="subtitle">Cada intento de inicio de sesión se guarda como un documento en MongoDB.
+                Los registros con más de 180 días se eliminan solos (índice TTL).</p>
+        </div>
+    </section>
+    <section class="panel">
+        <div class="panel-heading">
+            <h2>Últimos 50 accesos</h2>
+            <span class="count" th:text="${total} + ' registros · ' + ${fallidos} + ' fallidos'">0</span>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr><th>Fecha y hora</th><th>Usuario</th><th>Perfil</th><th>Resultado</th><th>IP</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="a : ${accesos}">
+                    <td class="nowrap" th:text="${#temporals.format(a.fechaLocal, 'dd-MM-yyyy HH:mm:ss')}">fecha</td>
+                    <td th:text="${a.usuario}">usuario</td>
+                    <td th:text="${a.rol}">rol</td>
+                    <td><span class="badge" th:classappend="${a.exitoso} ? 'badge-finalizada' : 'badge-eliminada'"
+                              th:text="${a.exitoso} ? 'Exitoso' : 'Fallido'">resultado</span></td>
+                    <td th:text="${a.ip}">ip</td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(accesos)}"><td colspan="5" class="muted">Aún no hay accesos registrados.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

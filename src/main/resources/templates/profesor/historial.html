@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<!-- Historial de una práctica, leído desde las tablas de Hibernate Envers. -->
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Historial de la práctica #' + ${practica.id})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: cabecera}"></header>
+<main class="shell main">
+    <a class="back-link" th:href="@{/profesor/practicas/{id}(id=${practica.id})}">← Volver a la práctica</a>
+    <section class="page-heading">
+        <div>
+            <p class="eyebrow">AUDITORÍA</p>
+            <h1 th:text="'Historial de la práctica #' + ${practica.id}">Historial</h1>
+            <p class="subtitle">Cada fila es una versión del registro: qué datos tenía, quién hizo el cambio y cuándo.</p>
+        </div>
+    </section>
+    <section class="panel">
+        <div th:replace="~{profesor/auditoria :: tablaCambios(${cambios})}"></div>
+    </section>
+</main>
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

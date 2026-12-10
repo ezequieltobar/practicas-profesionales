@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<!-- Perfil estudiante: lista de SUS prácticas (operación LEER). -->
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Mis prácticas')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: cabecera}"></header>
+<main class="shell main">
+    <section class="page-heading">
+        <div>
+            <p class="eyebrow">PERFIL ESTUDIANTE</p>
+            <h1 th:text="'Hola, ' + ${estudiante.nombre}">Hola</h1>
+            <p class="subtitle" th:text="${estudiante.carrera} + ' · Egreso ' + ${estudiante.anioEgreso}">Carrera</p>
+        </div>
+        <a class="button primary" th:href="@{/estudiante/practicas/nueva}">+ Registrar práctica</a>
+    </section>
+
+    <div th:replace="~{fragments/layout :: mensajes}"></div>
+
+    <section class="panel">
+        <div class="panel-heading">
+            <h2>Mis prácticas</h2>
+            <span class="count" th:text="${#lists.size(practicas)} + ' registradas'">0</span>
+        </div>
+        <div class="table-wrap" th:unless="${#lists.isEmpty(practicas)}">
+            <table>
+                <thead>
+                <tr><th>#</th><th>Empresa</th><th>Jefe directo</th><th>Profesor supervisor</th><th>Fechas</th><th>Estado</th><th></th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="p : ${practicas}">
+                    <td th:text="${p.id}">1</td>
+                    <td><strong th:text="${p.empresa.nombre}">Empresa</strong><span class="cell-detail" th:text="${p.empresa.direccion}"></span></td>
+                    <td th:text="${p.jefeDirecto.nombreCompleto}">Jefe</td>
+                    <td th:text="${p.profesorSupervisor.nombreCompleto}">Profesor</td>
+                    <td class="nowrap" th:text="${#temporals.format(p.fechaInicio, 'dd-MM-yyyy')} + ' al ' + ${#temporals.format(p.fechaTermino, 'dd-MM-yyyy')}">Fechas</td>
+                    <td><span class="badge" th:classappend="${'badge-' + #strings.toLowerCase(p.estado.name())}" th:text="${p.estado.etiqueta}">Estado</span></td>
+                    <td><a class="text-link" th:href="@{/estudiante/practicas/{id}(id=${p.id})}">Ver detalle</a></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="empty" th:if="${#lists.isEmpty(practicas)}">
+            <div class="empty-mark" aria-hidden="true">+</div>
+            <h3>Aún no registras prácticas</h3>
+            <p>Registra tu práctica profesional con los datos de la empresa, tu jefe directo y el profesor supervisor.</p>
+            <a class="button primary" th:href="@{/estudiante/practicas/nueva}">Registrar práctica</a>
+        </div>
+    </section>
+</main>
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

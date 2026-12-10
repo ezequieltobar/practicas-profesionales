@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<!-- Últimos cambios en todas las prácticas (incluidas las eliminadas), leídos desde Hibernate Envers. -->
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Auditoría')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: cabecera}"></header>
+<main class="shell main">
+    <section class="page-heading">
+        <div>
+            <p class="eyebrow">AUDITORÍA</p>
+            <h1>Registro de cambios</h1>
+            <p class="subtitle">Los últimos 50 cambios en prácticas: creaciones, modificaciones y eliminaciones.</p>
+        </div>
+    </section>
+    <section class="panel">
+        <!-- Fragmento reutilizado también en historial.html -->
+        <div class="table-wrap" th:fragment="tablaCambios(cambios)">
+            <table>
+                <thead>
+                <tr><th>Revisión</th><th>Fecha y hora</th><th>Usuario</th><th>Cambio</th><th>Práctica</th><th>Estudiante</th><th>Empresa</th><th>Fechas</th><th>Actividades</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="c : ${cambios}">
+                    <td th:text="${c.revision}">1</td>
+                    <td class="nowrap" th:text="${#temporals.format(c.fecha, 'dd-MM-yyyy HH:mm:ss')}">fecha</td>
+                    <td th:text="${c.usuario}">usuario</td>
+                    <td><span class="badge" th:classappend="${c.tipo == 'Creación'} ? 'badge-planificada' : (${c.tipo == 'Eliminación'} ? 'badge-eliminada' : 'badge-en_curso')" th:text="${c.tipo}">tipo</span></td>
+                    <td th:text="'#' + ${c.practicaId}">#1</td>
+                    <td th:text="${c.estudiante}">estudiante</td>
+                    <td th:text="${c.empresa}">empresa</td>
+                    <td class="nowrap" th:text="${#temporals.format(c.fechaInicio, 'dd-MM-yyyy')} + ' al ' + ${#temporals.format(c.fechaTermino, 'dd-MM-yyyy')}">fechas</td>
+                    <td class="muted" th:text="${c.descripcion}">descripción</td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(cambios)}"><td colspan="9" class="muted">No hay cambios registrados.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<!-- Fragmentos compartidos: cabecera (con el menú de cada perfil), pie de página y mensajes. -->
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(titulo)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${titulo} + ' | Prácticas Profesionales'">Prácticas Profesionales</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+</head>
+<body>
+<header class="topbar" th:fragment="cabecera">
+    <div class="shell nav">
+        <a class="brand" th:href="@{/}"><span class="brand-icon" aria-hidden="true">P</span> Prácticas Profesionales</a>
+        <nav aria-label="Navegación principal">
+            <!-- sec:authorize muestra cada opción solo al perfil que corresponde -->
+            <a sec:authorize="hasRole('ESTUDIANTE')" th:href="@{/estudiante/practicas}">Mis prácticas</a>
+            <a sec:authorize="hasRole('ESTUDIANTE')" th:href="@{/estudiante/practicas/nueva}">Registrar práctica</a>
+            <a sec:authorize="hasRole('PROFESOR')" th:href="@{/profesor/practicas}">Prácticas</a>
+            <a sec:authorize="hasRole('PROFESOR')" th:href="@{/profesor/practicas/nueva}">Registrar práctica</a>
+            <a sec:authorize="hasRole('PROFESOR')" th:href="@{/profesor/auditoria}">Auditoría</a>
+            <!-- Solo aparece si la aplicación se inició con el perfil "mongo" -->
+            <a sec:authorize="hasRole('PROFESOR')" th:if="${bitacoraActiva}" th:href="@{/profesor/bitacora}">Bitácora (MongoDB)</a>
+            <span class="user" sec:authorize="isAuthenticated()">
+                <span sec:authentication="name">usuario</span>
+                <span class="role-tag" sec:authorize="hasRole('PROFESOR')">Profesor</span>
+                <span class="role-tag" sec:authorize="hasRole('ESTUDIANTE')">Estudiante</span>
+            </span>
+            <!-- Cerrar sesión es un POST: Thymeleaf agrega el token CSRF automáticamente -->
+            <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post" class="inline-form">
+                <button type="submit" class="link-button">Salir</button>
+            </form>
+        </nav>
+    </div>
+</header>
+
+<div th:fragment="mensajes">
+    <div class="notice success" role="status" th:if="${mensaje}" th:text="${mensaje}">Mensaje</div>
+</div>
+
+<footer class="shell footer" th:fragment="pie">
+    <span>Colegio Técnico Profesional · Gestión de prácticas profesionales</span>
+    <span>Spring Boot · Spring Data JPA · MySQL</span>
+</footer>
+</body>
+</html>

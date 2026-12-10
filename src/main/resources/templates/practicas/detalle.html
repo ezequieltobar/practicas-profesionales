@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<!-- Detalle de una práctica (LEER). Lo usan ambos perfiles; las acciones de profesor
+     solo se muestran a ese rol con sec:authorize. -->
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Práctica #' + ${practica.id})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: cabecera}"></header>
+<main class="shell main form-shell">
+    <a class="back-link" th:href="@{${urlVolver}}">← Volver</a>
+    <section class="page-heading">
+        <div>
+            <p class="eyebrow" th:text="'PRÁCTICA #' + ${practica.id}">PRÁCTICA</p>
+            <h1 th:text="${practica.estudiante.nombreCompleto}">Estudiante</h1>
+            <p class="subtitle">
+                <span class="badge" th:classappend="${'badge-' + #strings.toLowerCase(practica.estado.name())}" th:text="${practica.estado.etiqueta}">Estado</span>
+                <span th:text="${#temporals.format(practica.fechaInicio, 'dd-MM-yyyy')} + ' al ' + ${#temporals.format(practica.fechaTermino, 'dd-MM-yyyy')}">Fechas</span>
+            </p>
+        </div>
+        <div class="actions" sec:authorize="hasRole('PROFESOR')">
+            <a class="button secondary" th:href="@{/profesor/practicas/{id}/historial(id=${practica.id})}">Historial</a>
+            <a class="button primary" th:href="@{/profesor/practicas/{id}/editar(id=${practica.id})}">Editar</a>
+            <a class="button danger" th:href="@{/profesor/practicas/{id}/eliminar(id=${practica.id})}">Eliminar</a>
+        </div>
+    </section>
+
+    <div th:replace="~{fragments/layout :: mensajes}"></div>
+
+    <section class="panel detail-panel">
+        <h2>Actividades a realizar</h2>
+        <p class="detail-text" th:text="${practica.descripcionActividades}">Descripción</p>
+    </section>
+
+    <div class="detail-grid">
+        <section class="panel detail-panel">
+            <h2>Estudiante</h2>
+            <dl>
+                <dt>Nombre</dt><dd th:text="${practica.estudiante.nombreCompleto}"></dd>
+                <dt>RUT</dt><dd th:text="${practica.estudiante.rut}"></dd>
+                <dt>Carrera</dt><dd th:text="${practica.estudiante.carrera}"></dd>
+                <dt>Correo</dt><dd th:text="${practica.estudiante.email}"></dd>
+            </dl>
+        </section>
+        <section class="panel detail-panel">
+            <h2>Empresa</h2>
+            <dl>
+                <dt>Nombre</dt><dd th:text="${practica.empresa.nombre}"></dd>
+                <dt>RUT</dt><dd th:text="${practica.empresa.rut}"></dd>
+                <dt>Dirección</dt><dd th:text="${practica.empresa.direccion}"></dd>
+                <dt>Teléfono</dt><dd th:text="${practica.empresa.telefono}"></dd>
+                <dt>Rubro</dt><dd th:text="${practica.empresa.rubro} ?: '-'"></dd>
+            </dl>
+        </section>
+        <section class="panel detail-panel">
+            <h2>Jefe directo</h2>
+            <dl>
+                <dt>Nombre</dt><dd th:text="${practica.jefeDirecto.nombreCompleto}"></dd>
+                <dt>Cargo</dt><dd th:text="${practica.jefeDirecto.cargo}"></dd>
+                <dt>Correo</dt><dd th:text="${practica.jefeDirecto.email}"></dd>
+                <dt>Teléfono</dt><dd th:text="${practica.jefeDirecto.telefono} ?: '-'"></dd>
+            </dl>
+        </section>
+        <section class="panel detail-panel">
+            <h2>Profesor supervisor</h2>
+            <dl>
+                <dt>Nombre</dt><dd th:text="${practica.profesorSupervisor.nombreCompleto}"></dd>
+                <dt>Especialidad</dt><dd th:text="${practica.profesorSupervisor.especialidad}"></dd>
+                <dt>Correo</dt><dd th:text="${practica.profesorSupervisor.email}"></dd>
+            </dl>
+        </section>
+    </div>
+
+    <!-- Datos de auditoría completados automáticamente por Spring Data JPA Auditing -->
+    <section class="panel detail-panel audit-box">
+        <h2>Auditoría del registro</h2>
+        <p>
+            Creado por <strong th:text="${practica.creadoPor}">usuario</strong>
+            el <span th:text="${#temporals.format(practica.fechaCreacion, 'dd-MM-yyyy HH:mm')}">fecha</span>.
+            Última modificación por <strong th:text="${practica.modificadoPor}">usuario</strong>
+            el <span th:text="${#temporals.format(practica.fechaModificacion, 'dd-MM-yyyy HH:mm')}">fecha</span>.
+        </p>
+    </section>
+</main>
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

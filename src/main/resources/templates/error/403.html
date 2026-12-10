@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<!-- Página de error 403: Spring Boot la muestra automáticamente para ese código HTTP. -->
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Acceso no permitido')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: cabecera}"></header>
+<main class="shell main narrow-shell">
+    <section class="panel confirmation">
+        <p class="eyebrow">ERROR 403</p>
+        <h1>Acceso no permitido</h1>
+        <p>Tu perfil no tiene permiso para ver esta página. Los estudiantes solo pueden agregar y ver sus propias prácticas.</p>
+        <a class="button primary" th:href="@{/}">Ir al inicio</a>
+    </section>
+</main>
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

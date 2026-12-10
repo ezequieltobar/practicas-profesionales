@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<!-- Formulario compartido para AGREGAR (estudiante y profesor) y ACTUALIZAR (solo profesor).
+     th:object vincula el formulario con PracticaForm; th:field conserva lo escrito y muestra los errores. -->
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${titulo})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: cabecera}"></header>
+<main class="shell main form-shell">
+    <a class="back-link" th:href="@{${urlVolver}}">← Volver</a>
+    <section class="page-heading">
+        <div>
+            <p class="eyebrow">DATOS DE LA PRÁCTICA</p>
+            <h1 th:text="${titulo}">Registrar práctica</h1>
+            <p class="subtitle">Si la empresa o el jefe directo ya existen (mismo RUT), sus datos se actualizan.</p>
+        </div>
+    </section>
+
+    <section class="panel form-panel">
+        <form method="post" th:action="@{${accion}}" th:object="${practicaForm}" novalidate>
+            <div class="notice error" role="alert" th:if="${#fields.hasErrors('*')}">Revisa los campos marcados antes de guardar.</div>
+
+            <!-- 1. Estudiante y profesor supervisor -->
+            <h2 class="form-section">Estudiante y supervisión</h2>
+            <div class="form-grid">
+                <div class="field" th:if="${esProfesor}">
+                    <label for="estudianteId">Estudiante</label>
+                    <select id="estudianteId" th:field="*{estudianteId}" th:errorclass="invalid">
+                        <option value="">Selecciona un estudiante</option>
+                        <option th:each="e : ${estudiantes}" th:value="${e.id}" th:text="${e.apellido + ', ' + e.nombre + ' (' + e.rut + ')'}">Estudiante</option>
+                    </select>
+                    <p class="field-error" th:if="${#fields.hasErrors('estudianteId')}" th:errors="*{estudianteId}"></p>
+                </div>
+                <div class="field">
+                    <label for="profesorSupervisorId">Profesor supervisor</label>
+                    <select id="profesorSupervisorId" th:field="*{profesorSupervisorId}" th:errorclass="invalid">
+                        <option value="">Selecciona un profesor</option>
+                        <option th:each="p : ${profesores}" th:value="${p.id}" th:text="${p.nombreCompleto + ' · ' + p.especialidad}">Profesor</option>
+                    </select>
+                    <p class="field-error" th:if="${#fields.hasErrors('profesorSupervisorId')}" th:errors="*{profesorSupervisorId}"></p>
+                </div>
+            </div>
+
+            <!-- 2. Detalles de la práctica -->
+            <h2 class="form-section">Detalles de la práctica</h2>
+            <div class="form-grid">
+                <div class="field">
+                    <label for="fechaInicio">Fecha de inicio</label>
+                    <input id="fechaInicio" type="date" th:field="*{fechaInicio}" th:errorclass="invalid">
+                    <p class="field-error" th:if="${#fields.hasErrors('fechaInicio')}" th:errors="*{fechaInicio}"></p>
+                </div>
+                <div class="field">
+                    <label for="fechaTermino">Fecha de término</label>
+                    <input id="fechaTermino" type="date" th:field="*{fechaTermino}" th:errorclass="invalid">
+                    <p class="field-error" th:if="${#fields.hasErrors('fechaTermino')}" th:errors="*{fechaTermino}"></p>
+                </div>
+                <div class="field full">
+                    <label for="descripcionActividades">Descripción de las actividades a realizar</label>
+                    <textarea id="descripcionActividades" rows="4" th:field="*{descripcionActividades}" maxlength="2000" th:errorclass="invalid"
+                              placeholder="Ej.: Apoyo en el desarrollo de una aplicación web, pruebas y documentación."></textarea>
+                    <p class="field-error" th:if="${#fields.hasErrors('descripcionActividades')}" th:errors="*{descripcionActividades}"></p>
+                </div>
+            </div>
+
+            <!-- 3. Empresa -->
+            <h2 class="form-section">Empresa</h2>
+            <div class="form-grid">
+                <div class="field">
+                    <label for="empresaRut">RUT de la empresa</label>
+                    <input id="empresaRut" type="text" th:field="*{empresaRut}" placeholder="76.123.456-0" th:errorclass="invalid">
+                    <p class="field-error" th:if="${#fields.hasErrors('empresaRut')}" th:errors="*{empresaRut}"></p>
+                </div>
+                <div class="field">
+                    <label for="empresaNombre">Nombre</label>
+                    <input id="empresaNombre" type="text" th:field="*{empresaNombre}" maxlength="120" th:errorclass="invalid">
+                    <p class="field-error" th:if="${#fields.hasErrors('empresaNombre')}" th:errors="*{empresaNombre}"></p>
+                </div>
+                <div class="field full">
+                    <label for="empresaDireccion">Dirección</label>
+                    <input id="empresaDireccion" type="text" th:field="*{empresaDireccion}" maxlength="200" th:errorclass="invalid">
+                    <p class="field-error" th:if="${#fields.hasErrors('empresaDireccion')}" th:errors="*{empresaDireccion}"></p>
+                </div>
+                <div class="field">
+                    <label for="empresaTelefono">Teléfono</label>
+                    <input id="empresaTelefono" type="text" th:field="*{empresaTelefono}" placeholder="222345678" th:errorclass="invalid">
+                    <p class="field-error" th:if="${#fields.hasErrors('empresaTelefono')}" th:errors="*{empresaTelefono}"></p>
+                </div>
+                <div class="field">
+                    <label for="empresaRubro">Rubro (opcional)</label>
+                    <input id="empresaRubro" type="text" th:field="*{empresaRubro}" maxlength="80" placeholder="Ej.: Informática">
+                </div>
+            </div>
+
+            <!-- 4. Jefe directo -->
+            <h2 class="form-section">Jefe directo</h2>
+            <div class="form-grid">
+                <div class="field">
+                    <label for="jefeNombre">Nombre</label>
+                    <input id="jefeNombre" type="text" th:field="*{jefeNombre}" maxlength="60" th:errorclass="invalid">
+                    <p class="field-error" th:if="${#fields.hasErrors('jefeNombre')}" th:errors="*{jefeNombre}"></p>
+                </div>
+                <div class="field">
+                    <label for="jefeApellido">Apellido</label>
+                    <input id="jefeApellido" type="text" th:field="*{jefeApellido}" maxlength="60" th:errorclass="invalid">
+                    <p class="field-error" th:if="${#fields.hasErrors('jefeApellido')}" th:errors="*{jefeApellido}"></p>
+                </div>
+                <div class="field">
+                    <label for="jefeRut">RUT</label>
+                    <input id="jefeRut" type="text" th:field="*{jefeRut}" placeholder="15.678.432-K" th:errorclass="invalid">
+                    <p class="field-error" th:if="${#fields.hasErrors('jefeRut')}" th:errors="*{jefeRut}"></p>
+                </div>
+                <div class="field">
+                    <label for="jefeCargo">Cargo</label>
+                    <input id="jefeCargo" type="text" th:field="*{jefeCargo}" maxlength="80" th:errorclass="invalid">
+                    <p class="field-error" th:if="${#fields.hasErrors('jefeCargo')}" th:errors="*{jefeCargo}"></p>
+                </div>
+                <div class="field">
+                    <label for="jefeEmail">Correo</label>
+                    <input id="jefeEmail" type="email" th:field="*{jefeEmail}" th:errorclass="invalid">
+                    <p class="field-error" th:if="${#fields.hasErrors('jefeEmail')}" th:errors="*{jefeEmail}"></p>
+                </div>
+                <div class="field">
+                    <label for="jefeTelefono">Teléfono (opcional)</label>
+                    <input id="jefeTelefono" type="text" th:field="*{jefeTelefono}" th:errorclass="invalid">
+                    <p class="field-error" th:if="${#fields.hasErrors('jefeTelefono')}" th:errors="*{jefeTelefono}"></p>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button class="button primary" type="submit">Guardar práctica</button>
+                <a class="button secondary" th:href="@{${urlVolver}}">Cancelar</a>
+            </div>
+        </form>
+    </section>
+</main>
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

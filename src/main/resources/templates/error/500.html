@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<!-- Página de error 500: Spring Boot la muestra automáticamente para ese código HTTP. -->
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Ocurrió un error')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: cabecera}"></header>
+<main class="shell main narrow-shell">
+    <section class="panel confirmation">
+        <p class="eyebrow">ERROR 500</p>
+        <h1>Ocurrió un error</h1>
+        <p>No se pudo completar la operación. Ningún dato quedó a medio guardar: inténtalo nuevamente.</p>
+        <a class="button primary" th:href="@{/}">Ir al inicio</a>
+    </section>
+</main>
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<!-- Página de error 404: Spring Boot la muestra automáticamente para ese código HTTP. -->
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Página no encontrada')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: cabecera}"></header>
+<main class="shell main narrow-shell">
+    <section class="panel confirmation">
+        <p class="eyebrow">ERROR 404</p>
+        <h1>Página no encontrada</h1>
+        <p>El registro que buscas no existe o no está disponible para tu perfil.</p>
+        <a class="button primary" th:href="@{/}">Ir al inicio</a>
+    </section>
+</main>
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>
