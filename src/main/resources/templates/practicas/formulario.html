@@ -11,13 +11,15 @@
         <div>
             <p class="eyebrow">DATOS DE LA PRÁCTICA</p>
             <h1 th:text="${titulo}">Registrar práctica</h1>
-            <p class="subtitle">Si la empresa o el jefe directo ya existen (mismo RUT), sus datos se actualizan.</p>
+            <p class="subtitle" th:if="${esProfesor}">Si la empresa o el jefe directo ya existen (mismo RUT), sus datos se actualizan.</p>
+            <p class="subtitle" th:unless="${esProfesor}">Si la empresa o el jefe directo ya existen, se usarán los datos guardados para sus RUT.</p>
         </div>
     </section>
 
     <section class="panel form-panel">
         <form method="post" th:action="@{${accion}}" th:object="${practicaForm}" novalidate>
             <div class="notice error" role="alert" th:if="${#fields.hasErrors('*')}">Revisa los campos marcados antes de guardar.</div>
+            <div class="notice error" role="alert" th:if="${#fields.hasGlobalErrors()}" th:errors="*{global}"></div>
 
             <!-- 1. Estudiante y profesor supervisor -->
             <h2 class="form-section">Estudiante y supervisión</h2>
@@ -29,6 +31,10 @@
                         <option th:each="e : ${estudiantes}" th:value="${e.id}" th:text="${e.apellido + ', ' + e.nombre + ' (' + e.rut + ')'}">Estudiante</option>
                     </select>
                     <p class="field-error" th:if="${#fields.hasErrors('estudianteId')}" th:errors="*{estudianteId}"></p>
+                </div>
+                <div class="field" th:unless="${esProfesor}">
+                    <span>Estudiante</span>
+                    <strong th:text="${estudiante.nombreCompleto + ' (' + estudiante.rut + ')'}"></strong>
                 </div>
                 <div class="field">
                     <label for="profesorSupervisorId">Profesor supervisor</label>
@@ -86,7 +92,8 @@
                 </div>
                 <div class="field">
                     <label for="empresaRubro">Rubro (opcional)</label>
-                    <input id="empresaRubro" type="text" th:field="*{empresaRubro}" maxlength="80" placeholder="Ej.: Informática">
+                    <input id="empresaRubro" type="text" th:field="*{empresaRubro}" maxlength="80" placeholder="Ej.: Informática" th:errorclass="invalid">
+                    <p class="field-error" th:if="${#fields.hasErrors('empresaRubro')}" th:errors="*{empresaRubro}"></p>
                 </div>
             </div>
 
@@ -115,7 +122,7 @@
                 </div>
                 <div class="field">
                     <label for="jefeEmail">Correo</label>
-                    <input id="jefeEmail" type="email" th:field="*{jefeEmail}" th:errorclass="invalid">
+                    <input id="jefeEmail" type="email" th:field="*{jefeEmail}" maxlength="120" th:errorclass="invalid">
                     <p class="field-error" th:if="${#fields.hasErrors('jefeEmail')}" th:errors="*{jefeEmail}"></p>
                 </div>
                 <div class="field">

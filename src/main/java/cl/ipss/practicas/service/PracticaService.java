@@ -85,9 +85,20 @@ public class PracticaService {
     // =====================================================================
 
     @Transactional
+    @PreAuthorize("hasRole('PROFESOR')")
     public Practica crear(PracticaForm form, Long estudianteId) {
+        return crearPractica(form, estudianteId, true);
+    }
+
+    @Transactional
+    @PreAuthorize("hasRole('ESTUDIANTE')")
+    public Practica crearDeEstudiante(PracticaForm form, Long estudianteId) {
+        return crearPractica(form, estudianteId, false);
+    }
+
+    private Practica crearPractica(PracticaForm form, Long estudianteId, boolean actualizarReferencias) {
         Practica practica = new Practica();
-        aplicarFormulario(practica, form, estudianteId);
+        aplicarFormulario(practica, form, estudianteId, actualizarReferencias);
         return practicaRepository.save(practica);
     }
 
@@ -99,7 +110,7 @@ public class PracticaService {
     @PreAuthorize("hasRole('PROFESOR')")
     public Practica actualizar(Long id, PracticaForm form) {
         Practica practica = obtener(id);
-        aplicarFormulario(practica, form, form.getEstudianteId());
+        aplicarFormulario(practica, form, form.getEstudianteId(), true);
         return practicaRepository.save(practica);
     }
 
@@ -140,12 +151,15 @@ public class PracticaService {
      * Pasa los datos del formulario a la práctica, aplicando las reglas en este orden:
      *  1. El estudiante y el profesor supervisor deben existir.
      *  2. El estudiante no puede tener otra práctica con fechas superpuestas.
-     *  3. La empresa se busca por RUT: si existe se actualizan sus datos; si no, se crea.
-     *  4. El jefe directo se busca por RUT: si existe se actualiza; si no, se crea.
+     *  3. La empresa y el jefe se buscan por RUT. El estudiante reutiliza sus datos guardados.
      * Si una regla falla se lanza ReglaNegocioException y la transacción se deshace completa.
      */
-    private void aplicarFormulario(Practica practica, PracticaForm form, Long estudianteId) {
-        Estudiante estudiante = (estudianteId == null ? null : estudianteRepository.findById(estudianteId).orElse(null));
+    private void aplicarFormulario(Practica practica, PracticaForm form, Long estudianteId,
+            boolean actualizarReferencias) {
+        // Serializa los registros de un mismo estudiante antes de consultar el cruce de fechas.
+        Estudiante estudiante = estudianteId == null ? null : (practica.getId() == null
+                ? estudianteRepository.buscarParaRegistro(estudianteId)
+                : estudianteRepository.findById(estudianteId)).orElse(null);
         if (estudiante == null) {
             throw new ReglaNegocioException("estudianteId", "Debe seleccionar un estudiante válido");
         }
@@ -158,8 +172,8 @@ public class PracticaService {
                     "El estudiante ya tiene otra práctica registrada en esas fechas");
         }
 
-        Empresa empresa = registrarEmpresa(form);
-        JefeDirecto jefe = registrarJefeDirecto(form, empresa);
+        Empresa empresa = registrarEmpresa(form, actualizarReferencias);
+        JefeDirecto jefe = registrarJefeDirecto(form, empresa, actualizarReferencias);
 
         practica.setEstudiante(estudiante);
         practica.setProfesorSupervisor(profesor);
@@ -170,9 +184,12 @@ public class PracticaService {
         practica.setDescripcionActividades(form.getDescripcionActividades().trim());
     }
 
-    private Empresa registrarEmpresa(PracticaForm form) {
+    private Empresa registrarEmpresa(PracticaForm form, boolean actualizarReferencias) {
         String rut = RutValidator.normalizar(form.getEmpresaRut());
         Empresa empresa = empresaRepository.findByRut(rut).orElseGet(Empresa::new);
+        if (empresa.getId() != null && !actualizarReferencias) {
+            return empresa;
+        }
         empresa.setRut(rut);
         empresa.setNombre(form.getEmpresaNombre().trim());
         empresa.setDireccion(form.getEmpresaDireccion().trim());
@@ -181,7 +198,7 @@ public class PracticaService {
         return empresaRepository.save(empresa);
     }
 
-    private JefeDirecto registrarJefeDirecto(PracticaForm form, Empresa empresa) {
+    private JefeDirecto registrarJefeDirecto(PracticaForm form, Empresa empresa, boolean actualizarReferencias) {
         String rut = RutValidator.normalizar(form.getJefeRut());
         Persona existente = personaRepository.findByRut(rut).orElse(null);
         if (existente != null && !(existente instanceof JefeDirecto)) {
@@ -193,6 +210,12 @@ public class PracticaService {
         Long idActual = jefe.getId() == null ? -1L : jefe.getId();
         if (personaRepository.existsByEmailIgnoreCaseAndIdNot(email, idActual)) {
             throw new ReglaNegocioException("jefeEmail", "Ese correo ya está registrado para otra persona");
+        }
+        if (jefe.getId() != null && !actualizarReferencias) {
+            if (!jefe.getEmpresa().getId().equals(empresa.getId())) {
+                throw new ReglaNegocioException("jefeRut", "El jefe directo ya está registrado en otra empresa");
+            }
+            return jefe;
         }
 
         jefe.setRut(rut);

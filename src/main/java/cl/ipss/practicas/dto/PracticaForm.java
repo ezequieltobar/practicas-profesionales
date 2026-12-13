@@ -87,6 +87,7 @@ public class PracticaForm {
 
     @NotBlank(message = "El correo del jefe directo es obligatorio")
     @Email(message = "El correo no tiene un formato válido")
+    @Size(max = 120, message = "El correo admite hasta 120 caracteres")
     private String jefeEmail;
 
     @Pattern(regexp = "^$|^\\+?[0-9]{8,12}$", message = "El teléfono debe tener entre 8 y 12 dígitos")

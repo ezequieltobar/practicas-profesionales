@@ -2,6 +2,7 @@ package cl.ipss.practicas.controller;
 
 import java.security.Principal;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -63,9 +64,9 @@ public class EstudiantePracticaController {
 
     /** AGREGAR: formulario vacío. */
     @GetMapping("/nueva")
-    public String nueva(Model model) {
+    public String nueva(Principal principal, Model model) {
         model.addAttribute("practicaForm", new PracticaForm());
-        prepararFormulario(model);
+        prepararFormulario(personaService.estudianteActual(principal.getName()), model);
         return "practicas/formulario";
     }
 
@@ -73,21 +74,24 @@ public class EstudiantePracticaController {
     @PostMapping
     public String crear(@Valid @ModelAttribute("practicaForm") PracticaForm form, BindingResult errores,
             Principal principal, Model model, RedirectAttributes redirect) {
+        Estudiante estudiante = personaService.estudianteActual(principal.getName());
         if (!errores.hasErrors()) {
             try {
-                Estudiante estudiante = personaService.estudianteActual(principal.getName());
-                practicaService.crear(form, estudiante.getId());
+                practicaService.crearDeEstudiante(form, estudiante.getId());
                 redirect.addFlashAttribute("mensaje", "Práctica registrada correctamente.");
                 return "redirect:/estudiante/practicas";
             } catch (ReglaNegocioException e) {
                 errores.rejectValue(e.getCampo(), "regla", e.getMessage());
+            } catch (DataIntegrityViolationException e) {
+                errores.reject("integridad", "No se pudo guardar la práctica. Revisa los datos de empresa y jefe directo antes de reintentar.");
             }
         }
-        prepararFormulario(model);
+        prepararFormulario(estudiante, model);
         return "practicas/formulario";
     }
 
-    private void prepararFormulario(Model model) {
+    private void prepararFormulario(Estudiante estudiante, Model model) {
+        model.addAttribute("estudiante", estudiante);
         model.addAttribute("titulo", "Registrar mi práctica");
         model.addAttribute("accion", "/estudiante/practicas");
         model.addAttribute("urlVolver", "/estudiante/practicas");
