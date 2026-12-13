@@ -28,6 +28,25 @@ public interface PracticaRepository extends JpaRepository<Practica, Long> {
     @EntityGraph(attributePaths = { "estudiante", "empresa", "jefeDirecto", "profesorSupervisor" })
     List<Practica> findByEstudianteIdOrderByFechaInicioDesc(Long estudianteId);
 
+    /**
+     * Búsqueda del profesor: filtra por estudiante (opcional) y por texto libre (opcional) que
+     * coincida con el nombre/apellido del estudiante, la empresa o el jefe directo.
+     * Ambos parámetros pueden ser null; :texto llega ya en minúsculas y con comodines (%).
+     */
+    @EntityGraph(attributePaths = { "estudiante", "empresa", "jefeDirecto", "profesorSupervisor" })
+    @Query("""
+            select p from Practica p
+            where (:estudianteId is null or p.estudiante.id = :estudianteId)
+              and (:texto is null
+                   or lower(p.estudiante.nombre) like :texto
+                   or lower(p.estudiante.apellido) like :texto
+                   or lower(p.empresa.nombre) like :texto
+                   or lower(p.jefeDirecto.nombre) like :texto
+                   or lower(p.jefeDirecto.apellido) like :texto)
+            order by p.fechaInicio desc
+            """)
+    List<Practica> buscar(@Param("estudianteId") Long estudianteId, @Param("texto") String texto);
+
     /** Una práctica con todos sus datos relacionados, para la vista de detalle y el formulario de edición. */
     @EntityGraph(attributePaths = { "estudiante", "empresa", "jefeDirecto", "profesorSupervisor" })
     @Query("select p from Practica p where p.id = :id")

@@ -35,7 +35,7 @@ p { margin:0 0 14px; } .subtitle { color:var(--muted); margin:0; font-size:15px;
 /* Paneles y tablas */
 .panel { border:1px solid var(--line); border-radius:14px; background:#fff; box-shadow:0 7px 20px #15364805; overflow:hidden; margin-bottom:22px; }
 .panel-heading { display:flex; justify-content:space-between; align-items:center; padding:20px 24px; gap:16px; border-bottom:1px solid var(--line); flex-wrap:wrap; }
-.filter { display:flex; gap:12px; align-items:center; margin:0; } .filter select { width:auto; min-width:240px; }
+.filter { display:flex; gap:12px; align-items:center; margin:0; flex-wrap:wrap; } .filter select { width:auto; min-width:220px; } .filter input[type="search"] { width:auto; flex:1 1 220px; min-width:200px; } .filter .button { padding:9px 14px; }
 .count { background:#edf4f6; color:#466474; padding:5px 11px; border-radius:20px; font-size:12px; font-weight:700; white-space:nowrap; }
 .table-wrap { overflow-x:auto; }
 table { width:100%; border-collapse:collapse; text-align:left; font-size:14px; }

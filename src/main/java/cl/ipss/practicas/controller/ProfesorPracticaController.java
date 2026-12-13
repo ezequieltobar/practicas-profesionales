@@ -1,5 +1,6 @@
 package cl.ipss.practicas.controller;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -36,12 +37,14 @@ public class ProfesorPracticaController {
     private final PersonaService personaService;
     private final AuditoriaService auditoriaService;
 
-    /** LEER: todas las prácticas, con filtro opcional por estudiante. */
+    /** LEER: todas las prácticas, con filtro opcional por estudiante y búsqueda por texto. */
     @GetMapping("/practicas")
-    public String listar(@RequestParam(name = "estudianteId", required = false) Long estudianteId, Model model) {
-        model.addAttribute("practicas", practicaService.listar(estudianteId));
+    public String listar(@RequestParam(name = "estudianteId", required = false) Long estudianteId,
+            @RequestParam(name = "q", required = false) String q, Model model) {
+        model.addAttribute("practicas", practicaService.listar(estudianteId, q));
         model.addAttribute("estudiantes", personaService.listarEstudiantes());
         model.addAttribute("estudianteId", estudianteId);
+        model.addAttribute("q", q == null ? "" : q);
         return "profesor/lista";
     }
 
@@ -73,6 +76,8 @@ public class ProfesorPracticaController {
                 return "redirect:/profesor/practicas";
             } catch (ReglaNegocioException e) {
                 errores.rejectValue(e.getCampo(), "regla", e.getMessage());
+            } catch (DataIntegrityViolationException e) {
+                errores.reject("integridad", "No se pudo guardar la práctica. Revisa los datos de empresa y jefe directo antes de reintentar.");
             }
         }
         prepararFormulario(model, null);
@@ -100,6 +105,8 @@ public class ProfesorPracticaController {
                 return "redirect:/profesor/practicas/" + id;
             } catch (ReglaNegocioException e) {
                 errores.rejectValue(e.getCampo(), "regla", e.getMessage());
+            } catch (DataIntegrityViolationException e) {
+                errores.reject("integridad", "No se pudo guardar la práctica. Revisa los datos de empresa y jefe directo antes de reintentar.");
             }
         }
         prepararFormulario(model, id);

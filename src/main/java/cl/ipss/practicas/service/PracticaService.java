@@ -53,9 +53,18 @@ public class PracticaService {
 
     /** Profesor: todas las prácticas, o solo las de un estudiante si se indica el filtro. */
     public List<Practica> listar(Long estudianteId) {
-        return estudianteId == null
-                ? practicaRepository.findAllByOrderByFechaInicioDesc()
-                : practicaRepository.findByEstudianteIdOrderByFechaInicioDesc(estudianteId);
+        return listar(estudianteId, null);
+    }
+
+    /**
+     * Profesor: filtra por estudiante y/o texto libre (estudiante, empresa o jefe directo).
+     * El texto se normaliza a minúsculas y se envuelve en comodines para el LIKE.
+     */
+    public List<Practica> listar(Long estudianteId, String texto) {
+        String filtro = (texto == null || texto.isBlank())
+                ? null
+                : "%" + texto.trim().toLowerCase() + "%";
+        return practicaRepository.buscar(estudianteId, filtro);
     }
 
     /** Estudiante: solo sus propias prácticas. */

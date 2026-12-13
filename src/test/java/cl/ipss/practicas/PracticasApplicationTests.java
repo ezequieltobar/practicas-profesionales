@@ -312,6 +312,33 @@ class PracticasApplicationTests {
     }
 
     @Test
+    @WithUserDetails("profesor1")
+    void profesorBuscaPracticasPorTextoYEstudiante() throws Exception {
+        long conAndes = practicaRepository.findAllByOrderByFechaInicioDesc().stream()
+                .filter(p -> p.getEmpresa().getNombre().toLowerCase().contains("andes"))
+                .count();
+        assertThat(conAndes).isGreaterThan(0);
+
+        // Búsqueda por texto (sin distinguir mayúsculas) sobre la empresa.
+        mvc.perform(get("/profesor/practicas").param("q", "ANDES"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("profesor/lista"))
+                .andExpect(model().attribute("practicas", hasSize((int) conAndes)))
+                .andExpect(content().string(containsString("Constructora Andes SpA")));
+
+        // Sin coincidencias: la lista queda vacía.
+        mvc.perform(get("/profesor/practicas").param("q", "texto-que-no-existe-123"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("practicas", hasSize(0)));
+
+        // Búsqueda combinada: texto + filtro por estudiante.
+        Long estudiante2 = idPersona("estudiante2");
+        mvc.perform(get("/profesor/practicas").param("estudianteId", estudiante2.toString()).param("q", "andes"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("practicas", hasSize(1)));
+    }
+
+    @Test
     void validadorDeRut() {
         assertThat(RutValidator.esValido("12.345.678-5")).isTrue();
         assertThat(RutValidator.esValido("15678432-k")).isTrue();

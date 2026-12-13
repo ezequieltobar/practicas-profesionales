@@ -20,12 +20,16 @@
         <div class="panel-heading">
             <h2>Registros</h2>
             <form class="filter" method="get" th:action="@{/profesor/practicas}">
+                <label for="q" class="sr-only">Buscar prácticas</label>
+                <input id="q" type="search" name="q" th:value="${q}" placeholder="Buscar por estudiante, empresa o jefe">
                 <label for="estudianteId" class="sr-only">Filtrar por estudiante</label>
                 <select id="estudianteId" name="estudianteId" onchange="this.form.submit()">
                     <option value="">Todos los estudiantes</option>
                     <option th:each="e : ${estudiantes}" th:value="${e.id}" th:text="${e.apellido + ', ' + e.nombre}"
                             th:selected="${estudianteId != null and estudianteId == e.id}">Estudiante</option>
                 </select>
+                <button class="button secondary" type="submit">Buscar</button>
+                <a class="text-link" th:if="${(q != null and !#strings.isEmpty(q)) or estudianteId != null}" th:href="@{/profesor/practicas}">Limpiar</a>
                 <span class="count" th:text="${#lists.size(practicas)} + ' prácticas'">0</span>
             </form>
         </div>
@@ -54,8 +58,14 @@
         </div>
         <div class="empty" th:if="${#lists.isEmpty(practicas)}">
             <div class="empty-mark" aria-hidden="true">+</div>
-            <h3>No hay prácticas registradas</h3>
-            <p>Registra una práctica en nombre de un estudiante o quita el filtro.</p>
+            <h3>No hay prácticas para mostrar</h3>
+            <p th:if="${(q != null and !#strings.isEmpty(q)) or estudianteId != null}">
+                No hay coincidencias con la búsqueda. Prueba con otros términos o
+                <a class="text-link" th:href="@{/profesor/practicas}">limpia los filtros</a>.
+            </p>
+            <p th:unless="${(q != null and !#strings.isEmpty(q)) or estudianteId != null}">
+                Registra una práctica en nombre de un estudiante.
+            </p>
         </div>
     </section>
 </main>
